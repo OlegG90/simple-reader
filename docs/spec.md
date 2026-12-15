@@ -18,11 +18,12 @@ A personal, minimal e-book reader for Windows 11. The guiding principle: **readi
 
 - `.epub`
 - `.fb2` and `.fb2.zip` — FB2 files in UTF-8 and windows-1251 (encoding taken from the XML declaration)
+- `.pdf` — fixed-layout: pages are shown whole, scaled to fit the window (reader-core's vendored pdf.js; its worker, cmaps and fonts are copied into the build by the `pdfjsAssets()` Vite plugin)
 - `.md` — GitHub-flavored Markdown
 
 ### Out of scope
 
-Bookmarks, highlights and notes, full-text search, dictionary / translation, text-to-speech, sync, format conversion, metadata editing, DRM-protected books, a library / bookshelf, tabs, terminal (TUI) reading, PDF, MOBI/AZW3, TXT.
+Bookmarks, highlights and notes, full-text search, dictionary / translation, text-to-speech, sync, format conversion, metadata editing, DRM-protected books, a library / bookshelf, tabs, terminal (TUI) reading, MOBI/AZW3, TXT.
 
 ## Reading
 
@@ -30,6 +31,7 @@ Bookmarks, highlights and notes, full-text search, dictionary / translation, tex
 
 - **Paginated** and **scrolled**, toggled with `M`.
 - The mode is remembered separately per content type: books default to paginated, Markdown defaults to scrolled. `M` toggles the mode for the current type.
+- A fixed-layout book (a PDF) has neither mode: `M` and the flow button do not apply (the button is disabled), and the saved mode of the other types is left alone. Its pages are turned by page. `+`/`-` steps the scale between fit page and fit width, `0` resets it to fit page, and the top-bar zoom button (shown only for such a book, labelled with the current step) cycles it.
 - The text fills the window with small side margins (about 3% of the width on each side).
 - Paginated: one column across the window; when that column would be longer than the line length, the window splits into two equal columns (never more than two, and never in a window taller than wide). Columns follow window resizes and font / line-length changes.
 - Scrolled: the text spans the window width.
@@ -101,6 +103,8 @@ Launching without a file (`sreader`) shows an empty window with a "Drop a book h
 | `S`, `Ctrl+,` | Settings |
 | `M` | Toggle paginated / scrolled |
 | `Ctrl+=` / `Ctrl+-` | Font size |
+| `+` / `-` | Zoom a fixed-layout (PDF) page in / out: fit page ↔ fit width |
+| `0` | Reset the PDF zoom to fit page |
 | `D` | Cycle theme |
 | `F11` | Full screen |
 | `F5` | Reload (Markdown) |
@@ -125,7 +129,7 @@ sreader --help | --version
 | `<file>` | Open the file in a new window |
 | `--no-save` | Do not save the reading position or add to the recent list for this window ("just take a look") |
 | `--data-dir <path>` | Use an explicit data location |
-| `--register` / `--unregister` | Add / remove file associations for `.epub`, `.fb2`, `.fbz`, `.md` under `HKCU` (no admin rights) |
+| `--register` / `--unregister` | Add / remove file associations for `.epub`, `.fb2`, `.fbz`, `.pdf`, `.md` under `HKCU` (no admin rights) |
 | `--help` / `--version` | Print to the console the exe was launched from; `--version` also lists the installed WebView2 runtime and the libraries in the build — the Tauri crates, the foliate-js commit (from reader-core) and the npm dependencies (marked, Mermaid, highlight.js, the Tauri JS API, reader-core) — taken from the manifests and lockfiles, so the list follows the dependencies |
 
 `--register` adds Simple Reader to "Open with" and makes it the default only where the user has no default yet; Windows keeps a choice made with "Open with → Always" out of reach of apps. `.fb2.zip` cannot be associated: Windows only looks at the last extension, and taking over `.zip` is not acceptable.
@@ -146,7 +150,7 @@ A single process with many windows. Launching `sreader book2.fb2` while the app 
 
 - **Shell:** Tauri 2 (Rust) + WebView2.
 - **Frontend:** plain TypeScript, no framework.
-- **Rendering:** the shared [reader-core](https://github.com/OlegG90/reader-core) package (public, MIT), also used by Book Reader: its `BookView` over [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT, vendored there) for EPUB and FB2 (without PDF, MOBI, comics, fixed-layout EPUB and TTS), plus appearance, page layout and touch taps. It is an npm git dependency pinned to a tag; `.npmrc` allows that one git dependency, which npm 12 refuses by default. Markdown (`.md`) has a parser of its own in the app, with [Mermaid](https://mermaid.js.org) (MIT) for diagrams and [highlight.js](https://highlightjs.org) (BSD-3-Clause) for code. Both load only when a file has a diagram or code in a named language.
+- **Rendering:** the shared [reader-core](https://github.com/OlegG90/reader-core) package (public, MIT), also used by Book Reader: its `BookView` over [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT, vendored there) for EPUB, FB2 and PDF (without MOBI, comics and TTS), plus appearance, page layout and touch taps. It is an npm git dependency pinned to a tag; `.npmrc` allows that one git dependency, which npm 12 refuses by default. Markdown (`.md`) has a parser of its own in the app, with [Mermaid](https://mermaid.js.org) (MIT) for diagrams and [highlight.js](https://highlightjs.org) (BSD-3-Clause) for code. Both load only when a file has a diagram or code in a named language.
 - **Plugins:** single-instance, dialog, opener. Command-line arguments are parsed by the app itself.
 - **Build:** Tauri bundling (MSI/NSIS) disabled; only `sreader.exe` is produced. `npm run build` builds it for the local architecture into `src-tauri/target/release/`; `npm run build:x64` / `build:arm64` build for a given architecture into `src-tauri/target/<target>/release/`.
 - **CI:** GitHub Actions builds `sreader.exe` for **ARM64 and x64** on `v*` tags (the tag must match the version in `src-tauri/Cargo.toml`) and attaches both, as `sreader-x64.exe` and `sreader-arm64.exe`, to the GitHub Release. A manual run builds both as an artifact without publishing.
@@ -156,7 +160,7 @@ A single process with many windows. Launching `sreader book2.fb2` while the app 
 ## Testing
 
 - Automated tests cover the app's own logic: data-location selection, FB2 encoding detection, Markdown → HTML, diagrams and code highlighting, CLI argument parsing, book fingerprinting.
-- Rendering is checked by hand against sample files kept in the repo: public-domain EPUBs (Project Gutenberg), an FB2 in windows-1251, a `.fb2.zip`, and a `.md` file.
+- Rendering is checked by hand against sample files kept in the repo: public-domain EPUBs (Project Gutenberg), an FB2 in windows-1251, a `.fb2.zip`, a minimal generated `.pdf`, and a `.md` file.
 
 ## Milestones
 

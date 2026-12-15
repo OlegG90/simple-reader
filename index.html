@@ -14,7 +14,7 @@
       <div id="error" role="alert" hidden></div>
       <h1>Simple Reader</h1>
       <p>Drop a book here or <button id="open-button" class="link">open one</button> (Ctrl+O)</p>
-      <p class="muted">EPUB, FB2, Markdown</p>
+      <p class="muted">EPUB, FB2, PDF, Markdown</p>
       <ol id="recent" aria-label="Recent books"></ol>
     </div>
 
@@ -22,6 +22,7 @@
       <button id="toc-button" title="Contents (T)">Contents</button>
       <span class="spacer"></span>
       <button id="flow-button" title="Paginated / scrolled (M)"></button>
+      <button id="zoom-button" title="Page zoom: fit page / fit width (+ / −, 0 resets)" hidden>Fit page</button>
       <button id="settings-button" title="Settings (S)">Settings</button>
       <button id="shortcuts-button" title="Keyboard shortcuts">Shortcuts</button>
       <button id="about-button" title="About Simple Reader">About</button>
@@ -45,6 +46,8 @@
         <dt>Home · End</dt><dd>Start / end of the chapter</dd>
         <dt>T</dt><dd>Contents</dd>
         <dt>M</dt><dd>Paginated / scrolled mode</dd>
+        <dt>+ · −</dt><dd>Zoom a PDF page in / out (fit page / fit width)</dd>
+        <dt>0</dt><dd>Reset the PDF zoom to fit page</dd>
         <dt>S · Ctrl+,</dt><dd>Settings</dd>
         <dt>D</dt><dd>Next theme</dd>
         <dt>Ctrl+= · Ctrl+−</dt><dd>Bigger / smaller font</dd>
@@ -59,7 +62,7 @@
     <aside id="about" aria-label="About" hidden>
       <h2>About</h2>
       <p>Simple Reader <span id="about-version"></span></p>
-      <p class="muted">A minimal reader for EPUB, FB2 and Markdown books.</p>
+      <p class="muted">A minimal reader for EPUB, FB2, PDF and Markdown books.</p>
       <p><button id="github-button" class="link">GitHub repository</button></p>
     </aside>
 

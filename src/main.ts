@@ -187,11 +187,14 @@ function closeBook() {
   topbar.classList.remove('shown')
 }
 
-/** Contents and the flow need an open book; the rest of the topbar works without one. */
+/** Contents and the flow need an open book (the flow also does not apply to a fixed-layout PDF);
+ * the rest of the topbar works without one. */
 function updateTopbarButtons() {
   const withoutBook = !book
   $('toc-button').toggleAttribute('disabled', withoutBook)
-  $('flow-button').toggleAttribute('disabled', withoutBook)
+  $('flow-button').toggleAttribute('disabled', withoutBook || !!book?.fixedLayout)
+  $('zoom-button').hidden = !book?.fixedLayout
+  updateZoomButton()
   updateFlowButton()
 }
 
@@ -270,7 +273,7 @@ const shortcutsOpen = () => !$('shortcuts').hidden
 const scrimlessOpen = () => settingsOpen() || aboutOpen() || shortcutsOpen()
 
 /** Commands that still work while a side panel has the keyboard. */
-const PANEL_COMMANDS: Command[] = ['toc', 'settings', 'escape', 'fullscreen', 'cycleTheme', 'fontBigger', 'fontSmaller']
+const PANEL_COMMANDS: Command[] = ['toc', 'settings', 'escape', 'fullscreen', 'cycleTheme', 'fontBigger', 'fontSmaller', 'zoomIn', 'zoomOut', 'zoomReset']
 
 /** Whether a panel should get the key instead of the reader. */
 function panelHasKeyboard(e: KeyboardEvent, command: Command) {
@@ -332,6 +335,12 @@ async function runCommand(command: Command) {
       return tocOpen() ? closePanels() : openToc()
     case 'toggleFlow':
       return toggleFlow()
+    case 'zoomIn':
+      return stepZoom(1)
+    case 'zoomOut':
+      return stepZoom(-1)
+    case 'zoomReset':
+      return setZoomMode('fit-page')
   }
 }
 
@@ -342,7 +351,8 @@ async function handleEscape() {
 }
 
 function toggleFlow() {
-  if (!book) return
+  // A fixed-layout book (a PDF) has no flow to toggle; persisting one would corrupt the saved mode.
+  if (!book || book.fixedLayout) return
   const flow = (book.flow = book.flow === 'paginated' ? 'scrolled' : 'paginated')
   updateFlowButton()
   changeSettings(markdownOpen ? { markdownFlow: flow } : { bookFlow: flow })
@@ -350,6 +360,32 @@ function toggleFlow() {
 
 function updateFlowButton() {
   $('flow-button').textContent = book?.flow === 'scrolled' ? 'Paginated' : 'Scrolled'
+}
+
+/** Fixed-layout zoom steps, smallest first. A PDF opens at 'fit-page' (see reader-core). */
+const ZOOM_STEPS = ['fit-page', 'fit-width'] as const
+
+function setZoomMode(mode: (typeof ZOOM_STEPS)[number]) {
+  if (!book?.fixedLayout) return
+  book.setZoom(mode)
+  updateZoomButton()
+}
+
+function stepZoom(direction: 1 | -1) {
+  if (!book?.fixedLayout) return
+  // Anything but 'fit-page' counts as the 'fit-width' step.
+  const index = book.zoom === 'fit-page' ? 0 : 1
+  setZoomMode(ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, Math.max(0, index + direction))])
+}
+
+/** The top-bar button cycles between the two steps; the keys step and clamp. */
+function cycleZoom() {
+  if (!book?.fixedLayout) return
+  setZoomMode(book.zoom === 'fit-page' ? 'fit-width' : 'fit-page')
+}
+
+function updateZoomButton() {
+  $('zoom-button').textContent = book?.zoom === 'fit-width' ? 'Fit width' : 'Fit page'
 }
 
 function openToc() {
@@ -439,7 +475,7 @@ function applySettings(changes: Partial<Settings>) {
   settings = { ...settings, ...changes }
   if (Object.keys(changes).some(isAppearanceKey)) restyle()
   settingsPanel.show(settings)
-  if (book && book.flow !== settings[flowKey()]) {
+  if (book && !book.fixedLayout && book.flow !== settings[flowKey()]) {
     book.flow = settings[flowKey()]
     updateFlowButton()
   }
@@ -513,6 +549,7 @@ $('about-button').addEventListener('click', () => (aboutOpen() ? closePanels() :
 $('github-button').addEventListener('click', () => void openUrl(REPO_URL).catch(console.error))
 $('open-button').addEventListener('click', () => runCommand('open'))
 $('flow-button').addEventListener('click', () => runCommand('toggleFlow'))
+$('zoom-button').addEventListener('click', () => cycleZoom())
 $('fullscreen-button').addEventListener('click', () => runCommand('fullscreen'))
 $('progress').addEventListener('click', e => {
   book?.view.goToFraction(e.clientX / innerWidth).catch(console.error)
