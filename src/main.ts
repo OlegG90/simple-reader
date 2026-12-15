@@ -187,11 +187,12 @@ function closeBook() {
   topbar.classList.remove('shown')
 }
 
-/** Contents and the flow need an open book; the rest of the topbar works without one. */
+/** Contents and the flow need an open book (the flow also does not apply to a fixed-layout PDF);
+ * the rest of the topbar works without one. */
 function updateTopbarButtons() {
   const withoutBook = !book
   $('toc-button').toggleAttribute('disabled', withoutBook)
-  $('flow-button').toggleAttribute('disabled', withoutBook)
+  $('flow-button').toggleAttribute('disabled', withoutBook || !!book?.fixedLayout)
   updateFlowButton()
 }
 
@@ -342,7 +343,8 @@ async function handleEscape() {
 }
 
 function toggleFlow() {
-  if (!book) return
+  // A fixed-layout book (a PDF) has no flow to toggle; persisting one would corrupt the saved mode.
+  if (!book || book.fixedLayout) return
   const flow = (book.flow = book.flow === 'paginated' ? 'scrolled' : 'paginated')
   updateFlowButton()
   changeSettings(markdownOpen ? { markdownFlow: flow } : { bookFlow: flow })
@@ -439,7 +441,7 @@ function applySettings(changes: Partial<Settings>) {
   settings = { ...settings, ...changes }
   if (Object.keys(changes).some(isAppearanceKey)) restyle()
   settingsPanel.show(settings)
-  if (book && book.flow !== settings[flowKey()]) {
+  if (book && !book.fixedLayout && book.flow !== settings[flowKey()]) {
     book.flow = settings[flowKey()]
     updateFlowButton()
   }

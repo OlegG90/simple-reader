@@ -255,7 +255,7 @@ fn pick_book(window: Window) -> Result<(), String> {
         .dialog()
         .file()
         .set_parent(&window)
-        .add_filter("Books", &["epub", "fb2", "fb2.zip", "fbz", "md"])
+        .add_filter("Books", &["epub", "fb2", "fb2.zip", "fbz", "pdf", "md"])
         .blocking_pick_file();
     if let Some(path) = picked {
         show_book(&window, path.into_path().map_err(|e| e.to_string())?);

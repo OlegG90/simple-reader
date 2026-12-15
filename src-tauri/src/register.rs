@@ -13,7 +13,7 @@ use winreg::RegKey;
 
 const PROG_ID: &str = "SimpleReader.Book";
 const APP_KEY: &str = r"Applications\sreader.exe";
-pub const EXTENSIONS: &[&str] = &[".epub", ".fb2", ".fbz", ".md"];
+pub const EXTENSIONS: &[&str] = &[".epub", ".fb2", ".fbz", ".pdf", ".md"];
 
 fn user_classes() -> io::Result<RegKey> {
     RegKey::predef(HKEY_CURRENT_USER).create_subkey(r"Software\Classes").map(|(key, _)| key)

@@ -2,7 +2,8 @@
 
 A minimal, portable e-book reader for Windows. It reads — and does nothing else.
 
-- Formats: EPUB, FB2 (`.fb2`, `.fb2.zip`), Markdown (with Mermaid diagrams and highlighted code)
+- Formats: EPUB, FB2 (`.fb2`, `.fb2.zip`), PDF, Markdown (with Mermaid diagrams and highlighted code)
+- A PDF is fixed-layout: its pages are shown whole, scaled to fit the window
 - Paginated or scrolled reading, table of contents, footnote pop-ups
 - Remembers your place in every book
 - A single `sreader.exe` — no installer
@@ -22,7 +23,7 @@ run it again if you move the exe.
 sreader book.epub            # open a book (each file gets its own window)
 sreader                      # start screen with recent books
 sreader --no-save book.fb2   # just take a look: don't remember the position
-sreader --register           # offer Simple Reader for .epub, .fb2, .fbz and .md (current user)
+sreader --register           # offer Simple Reader for .epub, .fb2, .fbz, .pdf and .md (current user)
 sreader --help
 ```
 
@@ -61,7 +62,7 @@ The app icon is generated from [src-tauri/icons/app-icon.svg](src-tauri/icons/ap
 
 Sample books are in [samples/](samples/): public-domain EPUBs from Project Gutenberg, FB2 files
 (windows-1251 and a UTF-8 `.fb2.zip`) generated from original text by `python scripts/make-fb2-samples.py`,
-and `sample.md` with a local image.
+and `sample.md` with a local image. There is also a minimal generated `alice-in-wonderland.pdf`.
 
 ## License
 
