@@ -21,6 +21,17 @@ describe('commandFor', () => {
     expect(key('-', { ctrlKey: true })).toBe('fontSmaller')
   })
 
+  it('maps fixed-layout zoom keys', () => {
+    expect(key('+')).toBe('zoomIn')
+    expect(key('=')).toBe('zoomIn')
+    expect(key('-')).toBe('zoomOut')
+    expect(key('_')).toBe('zoomOut')
+    expect(key('0')).toBe('zoomReset')
+    // Ctrl+= / Ctrl+- keep meaning font size for reflowable books.
+    expect(key('=', { ctrlKey: true })).toBe('fontBigger')
+    expect(key('-', { ctrlKey: true })).toBe('fontSmaller')
+  })
+
   it('maps window shortcuts', () => {
     expect(key('o', { ctrlKey: true })).toBe('open')
     expect(key('W', { ctrlKey: true, shiftKey: true })).toBe('closeWindow')

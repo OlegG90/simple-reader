@@ -31,7 +31,7 @@ Bookmarks, highlights and notes, full-text search, dictionary / translation, tex
 
 - **Paginated** and **scrolled**, toggled with `M`.
 - The mode is remembered separately per content type: books default to paginated, Markdown defaults to scrolled. `M` toggles the mode for the current type.
-- A fixed-layout book (a PDF) has neither mode: `M` and the flow button do not apply (the button is disabled), and the saved mode of the other types is left alone. Its pages are turned by page and scaled to fit the window.
+- A fixed-layout book (a PDF) has neither mode: `M` and the flow button do not apply (the button is disabled), and the saved mode of the other types is left alone. Its pages are turned by page. `+`/`-` steps the scale between fit page and fit width, `0` resets it to fit page, and the top-bar zoom button (shown only for such a book, labelled with the current step) cycles it.
 - The text fills the window with small side margins (about 3% of the width on each side).
 - Paginated: one column across the window; when that column would be longer than the line length, the window splits into two equal columns (never more than two, and never in a window taller than wide). Columns follow window resizes and font / line-length changes.
 - Scrolled: the text spans the window width.
@@ -103,6 +103,8 @@ Launching without a file (`sreader`) shows an empty window with a "Drop a book h
 | `S`, `Ctrl+,` | Settings |
 | `M` | Toggle paginated / scrolled |
 | `Ctrl+=` / `Ctrl+-` | Font size |
+| `+` / `-` | Zoom a fixed-layout (PDF) page in / out: fit page ↔ fit width |
+| `0` | Reset the PDF zoom to fit page |
 | `D` | Cycle theme |
 | `F11` | Full screen |
 | `F5` | Reload (Markdown) |
