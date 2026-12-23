@@ -141,7 +141,7 @@ A single process with many windows. Launching `sreader book2.fb2` while the app 
 ## State
 
 - Stored in one JSON file: settings, reading positions, recent files, window geometry.
-- **Location:** `sreader.json` next to the exe if that folder is writable; otherwise `%APPDATA%\simple-reader\sreader.json`. `--data-dir` overrides both.
+- **Location:** `sreader.json` next to the exe if that folder is writable; otherwise `%APPDATA%\simple-reader\sreader.json`. An exe in the `target` of a checkout keeps it in `.dev-data` beside `target`, each build in a folder of its own (`src-tauri/.dev-data/debug`), so that `npm run clean` leaves it. `--data-dir` overrides all of these.
 - **Reading position** is saved automatically. A global setting turns saving off; `--no-save` turns it off for one window. In an FB2 book with chapters cut into parts, a position saved by an earlier build (before the cut) opens at the same place, or at the start of its chapter if that place can't be found, and is saved in the new form once the book opens (when positions are saved). An earlier build reads the new form as the wrong section.
 - **Book identity** is a content fingerprint (file size + hash of the start of the file), so the position survives moving or renaming the file. The path is stored separately, for the recent list only. Markdown files are identified by their full path instead, because editing them changes their content.
 - **Markdown images** are read through the backend only when they are image files referenced relative to the `.md` file.

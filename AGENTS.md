@@ -87,8 +87,9 @@ npm run build:web                            # types, then the page
 cd src-tauri && cargo clippy --all-targets
 ```
 
-- **Dev data:** an exe in `src-tauri/target` keeps `sreader.json` next to itself like any other, so
-  `npm run clean` removes its settings and positions too. Use `--data-dir` for data to keep.
+- **Dev data:** the dev app keeps its settings and positions in `src-tauri/.dev-data/debug`, and another build
+  from `target` in a folder of its own there; `npm run clean` leaves them. An exe copied elsewhere keeps
+  `sreader.json` next to itself, or in `%APPDATA%` if that folder is read-only.
 - **CI** runs on every pull request: types, both test suites, clippy, `clean` with a new build of the page,
   and an audit of the dependencies. The exes are built only for a tag or by a manual run of *Release*.
 - `build.rs` writes the library list for `--version` from `Cargo.toml`/`Cargo.lock`, the npm manifests and
