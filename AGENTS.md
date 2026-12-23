@@ -35,6 +35,7 @@ foliate-js and pdf.js) is the separate public package
   rewrites files that the change never touched. Keep each file's line endings.
 - **The frontend never passes file paths.** The backend holds each window's book and resolves recent books
   and Markdown images itself, so book content can't make the app read arbitrary files.
+- **Shortcuts work in any keyboard layout:** new ones go through `shortcutKey` in `src/keys.ts`.
 - **One process writes the state file.** A second launch hands its file to the running app.
 - Never commit secrets: passwords, tokens or personal book files.
 - Delete or overwrite files, branches, tags or data only after the maintainer confirms. A task's own branch
