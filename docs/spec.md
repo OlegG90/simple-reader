@@ -112,6 +112,8 @@ Launching without a file (`sreader`) shows an empty window with a "Drop a book h
 | `Ctrl+W` | Close window |
 | `Esc` | Close panel / pop-up, leave full screen (never closes the app) |
 
+A shortcut goes by what the key types when that is Latin (AZERTY and QWERTZ keep their letters) and, for a letter or the comma, by the key's place on the keyboard otherwise, so `T`, `S`, `Ctrl+,`… work in a Ukrainian layout too.
+
 ### Errors
 
 A corrupt, missing or unsupported file shows a message above the start screen, so another book is one step away; the app does not crash.

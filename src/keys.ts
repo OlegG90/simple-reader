@@ -22,13 +22,27 @@ export type Command =
   | 'closeWindow'
   | 'escape'
 
-type Key = Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'altKey' | 'metaKey'>
+type Key = Pick<KeyboardEvent, 'key' | 'code' | 'shiftKey' | 'ctrlKey' | 'altKey' | 'metaKey'>
+
+/**
+ * The key as the shortcuts name it: what it types when that is Latin (so
+ * AZERTY's or QWERTZ's letters stay theirs), else, for a letter or the comma,
+ * its place on a US keyboard (T is T in a Ukrainian layout too); letters in
+ * lower case; other keys (arrows, F11, dead keys) by what they are.
+ */
+function shortcutKey(e: Key) {
+  if (e.key.length > 1) return e.key
+  if (/[\x20-\x7e]/.test(e.key)) return e.key.toLowerCase()
+  if (e.code.startsWith('Key')) return e.code.slice(3).toLowerCase()
+  return e.code === 'Comma' ? ',' : e.key
+}
 
 /** Maps a key press to a reader command; `null` leaves it to the browser. */
 export function commandFor(e: Key): Command | null {
   if (e.altKey || e.metaKey) return null
+  const key = shortcutKey(e)
   if (e.ctrlKey) {
-    switch (e.key) {
+    switch (key) {
       case '=':
       case '+':
         return 'fontBigger'
@@ -36,8 +50,6 @@ export function commandFor(e: Key): Command | null {
         return 'fontSmaller'
       case ',':
         return 'settings'
-    }
-    switch (e.key.toLowerCase()) {
       case 'o':
         return 'open'
       case 'w':
@@ -45,8 +57,8 @@ export function commandFor(e: Key): Command | null {
     }
     return null
   }
-  // Letters work with or without Shift / Caps Lock.
-  switch (e.key.length === 1 ? e.key.toLowerCase() : e.key) {
+  // Letters work with or without Shift / Caps Lock, in any keyboard layout.
+  switch (key) {
     case 'ArrowLeft':
       return 'left'
     case 'ArrowRight':
