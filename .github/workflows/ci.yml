@@ -65,16 +65,17 @@ jobs:
 
       - run: npm ci
       - run: npm run build:web
-      # A stand-in for what cargo builds.
+      # Stand-ins: for what cargo builds, and for the data of a development build.
       - run: |
           test -d dist
-          mkdir -p src-tauri/target
-          touch src-tauri/target/built
+          mkdir -p src-tauri/target src-tauri/.dev-data/debug
+          touch src-tauri/target/built src-tauri/.dev-data/debug/sreader.json
       - run: npm run clean
-      - name: The outputs are gone, the sources and node_modules are not
+      - name: The outputs are gone, the sources, node_modules and data are not
         run: |
           test ! -e dist
           test ! -e src-tauri/target
           test -d node_modules
+          test -e src-tauri/.dev-data/debug/sreader.json
           test -z "$(git status --porcelain)"
       - run: npm run build:web
