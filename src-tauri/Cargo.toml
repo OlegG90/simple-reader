@@ -1,6 +1,6 @@
 [package]
 name = "simple-reader"
-version = "0.6.3"
+version = "0.6.4"
 description = "A minimal, portable e-book reader"
 authors = ["OlegG90"]
 license = "MIT"
