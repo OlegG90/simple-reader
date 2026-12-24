@@ -18,7 +18,7 @@ A personal, minimal e-book reader for Windows 11. The guiding principle: **readi
 
 - `.epub`
 - `.fb2` and `.fb2.zip` — FB2 files in UTF-8 and windows-1251 (encoding taken from the XML declaration)
-- `.pdf` — fixed-layout: pages are shown whole, scaled to fit the window (reader-core's vendored pdf.js; its worker, cmaps and fonts are copied into the build by the `pdfjsAssets()` Vite plugin)
+- `.pdf` — fixed-layout: pages are shown whole, scaled to fit the window (reader-core's vendored pdf.js; its worker, cmaps, fonts and image decoders are copied into the build by the `pdfjsAssets()` Vite plugin)
 - `.md` — GitHub-flavored Markdown
 
 ### Out of scope
@@ -31,7 +31,7 @@ Bookmarks, highlights and notes, full-text search, dictionary / translation, tex
 
 - **Paginated** and **scrolled**, toggled with `M`.
 - The mode is remembered separately per content type: books default to paginated, Markdown defaults to scrolled. `M` toggles the mode for the current type.
-- A fixed-layout book (a PDF) has neither mode: `M` and the flow button do not apply (the button is disabled), and the saved mode of the other types is left alone. Its pages are turned by page. `+`/`-` steps the scale between fit page and fit width, `0` resets it to fit page, and the top-bar zoom button (shown only for such a book, labelled with the current step) cycles it.
+- A fixed-layout book (a PDF) has neither mode: `M` and the flow button do not apply (the button is disabled), and the saved mode of the other types is left alone. Its pages show one at a time and are turned by page; an enlarged page scrolls with the wheel and `↑` / `↓` to its end before it turns, and going back that way shows the previous page's end first. `+`/`-` steps the scale between fit page and fit width, `0` resets it to fit page, and the top-bar zoom button (shown only for such a book, labelled with the current step) cycles it.
 - The text fills the window with small side margins (about 3% of the width on each side).
 - Paginated: one column across the window; when that column would be longer than the line length, the window splits into two equal columns (never more than two, and never in a window taller than wide). Columns follow window resizes and font / line-length changes.
 - Scrolled: the text spans the window width.
@@ -98,6 +98,7 @@ Launching without a file (`sreader`) shows an empty window with a "Drop a book h
 | Key | Action |
 |---|---|
 | `←` / `→`, `PgUp` / `PgDn`, `Space` / `Shift+Space` | Previous / next page |
+| `↑` / `↓` | Scroll a line (turn a page in paginated mode; a zoomed PDF page scrolls to its end first) |
 | `Home` / `End` | Start / end of chapter (of the part, in a long FB2 chapter cut into parts) |
 | `T` | Table of contents |
 | `S`, `Ctrl+,` | Settings |
