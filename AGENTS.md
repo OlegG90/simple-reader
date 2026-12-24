@@ -125,7 +125,10 @@ npm 12 won't move an installed git dependency to another tag; `.npmrc` has the t
 - The version is set only in `src-tauri/Cargo.toml`; About and `sreader --version` show it.
 - To release:
   1. Bump the version on a branch (`Cargo.lock` records it too), open a PR, and wait for the maintainer to merge it.
-  2. Tag `main` with `vX.Y.Z` and push the tag.
-  3. *Release* (`release.yml`) checks that the tag matches the version, tests, and publishes
+  2. Build `main` and check it by hand before the tag, the tests don't see these: a book of each format,
+     Mermaid diagrams in the light, dark and sepia themes, the shortcuts in a Ukrainian layout, `--help` in
+     a console. `--register` changes the user's registry, so the maintainer tries it.
+  3. Tag `main` with `vX.Y.Z` and push the tag.
+  4. *Release* (`release.yml`) checks that the tag matches the version, tests, and publishes
      `sreader-x64.exe` and `sreader-arm64.exe` to a GitHub Release.
 - Tags are cut from `main` only, after the merge.
