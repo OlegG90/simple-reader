@@ -280,7 +280,7 @@ fn open_or_focus(app: &AppHandle, launch: Launch) -> tauri::Result<()> {
 fn open_forwarded(app: &AppHandle, launch: Launch) {
     let app = app.clone();
     std::thread::spawn(move || {
-        let name = launch.file.as_deref().map(paths::file_name).unwrap_or_default();
+        let name = launch.file.as_deref().map_or("New window".into(), paths::file_name);
         if let Err(e) = open_or_focus(&app, launch) {
             app.dialog().message(format!("{name}: {e}")).title("Simple Reader").kind(MessageDialogKind::Error).show(|_| {});
         }
@@ -311,7 +311,7 @@ fn open_window(app: &AppHandle, launch: Launch) -> tauri::Result<()> {
         Some(g) => builder.inner_size(g.width, g.height),
         None => builder.inner_size(DEFAULT_WIDTH, DEFAULT_HEIGHT).center(),
     };
-    let window = builder.build()?;
+    let window = builder.build().inspect_err(|_| app.state::<ReaderWindows>().remove(&label))?;
     if first && geometry.is_some() && !is_on_screen(&window)? {
         window.center()?;
     }
@@ -412,6 +412,7 @@ pub fn run() {
             // Loaded here, in the one running app: a second launch hands over
             // its file and exits before setup, so it never touches the data file.
             app.manage(Store::load(data_dir::resolve_state_file(data_dir.as_deref())));
+            // Not open_window: a second launch of the same file must wait for this window.
             open_or_focus(app.handle(), launch)?;
             Ok(())
         })
