@@ -40,7 +40,7 @@ export async function renderMermaid(source: string): Promise<Diagram> {
 
 /**
  * Mermaid's markup is meant to be inlined into a page. As an image it needs
- * well-formed XML (its HTML labels included) and a size of its own.
+ * well-formed XML and a size of its own.
  */
 export function standaloneSvg(markup: string): Diagram {
   const svg = new DOMParser().parseFromString(markup, 'text/html').querySelector('svg')
@@ -48,7 +48,8 @@ export function standaloneSvg(markup: string): Diagram {
   if (!svg || !(width > 0 && height > 0)) throw new Error('Mermaid produced no sized diagram')
   svg.setAttribute('width', `${width}`)
   svg.setAttribute('height', `${height}`)
-  // An inline max-width that the image's own sizing replaces.
-  svg.removeAttribute('style')
+  // The image's own sizing replaces the inline max-width. The rest of the
+  // style stays: Mermaid's colours, font and line width are variables set there.
+  svg.style.removeProperty('max-width')
   return { svg: new XMLSerializer().serializeToString(svg), width: width / FONT_PX }
 }
