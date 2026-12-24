@@ -139,7 +139,7 @@ sreader --help | --version
 
 ## Process model
 
-A single process with many windows. Launching `sreader book2.fb2` while the app is running forwards the file to the running instance (single-instance), which opens a new window. One process owns all state, so there are no concurrent writes to the data file.
+A single process with many windows. Launching `sreader book2.fb2` while the app is running forwards the file to the running instance (single-instance), which opens a new window, also when its first window is still opening. One process owns all state, so there are no concurrent writes to the data file.
 
 ## State
 

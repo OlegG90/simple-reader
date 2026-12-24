@@ -17,7 +17,7 @@ use std::sync::Mutex;
 use store::{Position, RecentBook, Store, WindowGeometry};
 use tauri::ipc::Response;
 use tauri::{AppHandle, DragDropEvent, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent};
-use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 const DEFAULT_WIDTH: f64 = 1100.0;
 const DEFAULT_HEIGHT: f64 = 800.0;
@@ -264,11 +264,27 @@ fn pick_book(window: Window) -> Result<(), String> {
 }
 
 /// Opens a window for `launch`, or brings forward the one already showing its file.
+/// One at a time, so that a file launched twice in a row finds its first window.
 fn open_or_focus(app: &AppHandle, launch: Launch) -> tauri::Result<()> {
+    static OPENING: Mutex<()> = Mutex::new(());
+    let _opening = OPENING.lock().unwrap();
     if launch.file.as_deref().is_some_and(|file| focus_showing(app, file, None)) {
         return Ok(());
     }
     open_window(app, launch)
+}
+
+/// Opens the book of a second launch, on a thread of its own: its message can
+/// arrive while the main thread is still creating a window, and creating another
+/// one inside that hangs the app (see `WebviewWindowBuilder`'s known issues).
+fn open_forwarded(app: &AppHandle, launch: Launch) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let name = launch.file.as_deref().map(paths::file_name).unwrap_or_default();
+        if let Err(e) = open_or_focus(&app, launch) {
+            app.dialog().message(format!("{name}: {e}")).title("Simple Reader").kind(MessageDialogKind::Error).show(|_| {});
+        }
+    });
 }
 
 /// Blocks the WebView context menu in every frame (the app has no editing),
@@ -354,7 +370,7 @@ pub fn run() {
         // Must come first: a second launch hands its arguments to this process and exits.
         .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
             if let Command::Open { launch, .. } = cli::parse(argv.into_iter().skip(1), Path::new(&cwd)) {
-                let _ = open_or_focus(app, launch);
+                open_forwarded(app, launch);
             }
         }))
         .plugin(tauri_plugin_opener::init())
@@ -396,7 +412,7 @@ pub fn run() {
             // Loaded here, in the one running app: a second launch hands over
             // its file and exits before setup, so it never touches the data file.
             app.manage(Store::load(data_dir::resolve_state_file(data_dir.as_deref())));
-            open_window(app.handle(), launch)?;
+            open_or_focus(app.handle(), launch)?;
             Ok(())
         })
         .run(tauri::generate_context!())
