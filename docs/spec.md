@@ -46,7 +46,7 @@ Bookmarks, highlights and notes, full-text search, dictionary / translation, tex
 | Line height | 1.5 (1.2–2.2) |
 | Line length | ~70 characters (45–100): the longest paginated line before the page splits into two columns; follows the font size |
 
-Justified text with hyphenation is always on (hyphenation works for the languages WebView2 supports).
+Justified text with hyphenation is always on (hyphenation works for the languages WebView2 supports). Line height and hyphenation also apply to text a book keeps in `<div>`s instead of paragraphs; its alignment stays the book's.
 
 Only system fonts are used — no fonts are bundled. The chosen font applies to text blocks; code and inline elements the book styles itself (monospace, drop caps) keep their fonts.
 
