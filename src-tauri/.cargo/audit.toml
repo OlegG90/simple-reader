@@ -1,0 +1,9 @@
+# Known vulnerabilities that `cargo audit` lets through. Each needs a reason why
+# it doesn't reach the app, and when to take it out.
+[advisories]
+ignore = [
+    # zbus (D-Bus): tauri-plugin-opener and tauri-plugin-single-instance use it on
+    # Linux and BSD only, so it isn't in the Windows exes. The fix is in 6.9.0, and
+    # both plugins need ^5.9. Remove this once they move to a fixed zbus.
+    "RUSTSEC-2026-0724",
+]
