@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(cargo fmt *)",
+      "Bash(rustfmt *)",
+      "Bash(npx prettier *)",
+      "Bash(prettier *)",
+      "PowerShell(cargo fmt *)",
+      "PowerShell(rustfmt *)",
+      "PowerShell(npx prettier *)",
+      "PowerShell(prettier *)"
+    ]
+  }
+}
