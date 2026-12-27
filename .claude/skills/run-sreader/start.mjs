@@ -1,8 +1,8 @@
 // Starts the test build of Simple Reader on data of its own, beside the
-// reader's running app. See SKILL.md beside this file.
+// maintainer's open one. See SKILL.md beside this file.
 //   node start.mjs <data folder> [book]
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -24,8 +24,8 @@ if (book && !existsSync(book)) fail(`No book at ${book}`)
 const dir = resolve(folder)
 // Marks a folder this script made, so it never takes one with real data.
 const mark = join(dir, 'test-copy')
-if (existsSync(join(dir, 'sreader.json')) && !existsSync(mark)) fail(`${dir} has data that isn't from a test: use another folder`)
 mkdirSync(dir, { recursive: true })
+if (readdirSync(dir).length && !existsSync(mark)) fail(`${dir} has files that aren't from a test: use another folder`)
 writeFileSync(mark, '')
 
 const args = ['--data-dir', dir]

@@ -97,7 +97,8 @@ cd src-tauri && cargo clippy --all-targets
   reader-core's `foliate-js` field.
 - **Check UI changes in the running app** with the files in `samples`, before the pull request. Any open
   `sreader.exe`, a released one too, takes over the file and the new build quits. So start a test copy with an
-  identifier of its own, as `.claude/skills/run-sreader/SKILL.md` says, or close the other one first.
+  identifier of its own, as `.claude/skills/run-sreader/SKILL.md` says, or ask the maintainer to close
+  the other one.
 
 ### Tauri
 

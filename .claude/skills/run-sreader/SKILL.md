@@ -9,7 +9,8 @@ A launch is handed to a copy that is already running with the same identifier, w
 `--data-dir` doesn't change that. So a test copy has an identifier of its own, and the maintainer's reader can
 stay open.
 
-1. **Build** (from the repository root, in the background; the first build takes minutes):
+1. **Build** (from the repository root, in the background; the first build takes minutes). In a new worktree run
+   `npm ci` first: without its own `node_modules` it is built with the packages of the main checkout.
 
    ```
    npx tauri build --no-bundle --debug --config .claude/skills/run-sreader/test.conf.json
@@ -23,8 +24,8 @@ stay open.
    node .claude/skills/run-sreader/start.mjs <data folder> samples/alice-in-wonderland.epub
    ```
 
-   The script refuses a build without the test identifier and a data folder with data that it didn't make. Without a
-   book the start screen opens.
+   The script refuses a build without the test identifier, and a data folder with files in it that it didn't make.
+   Without a book the start screen opens.
 
    **Never use the file types in Settings, `--register` or `--unregister`:** they change the user's
    registry, which every copy shares. The maintainer tries those.
