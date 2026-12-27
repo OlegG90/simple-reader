@@ -9,7 +9,8 @@
 - Sub-agents and parallel sessions never switch branches in a shared checkout; work that needs its own
   branch gets its own worktree.
 - Installing tools or packages needs the maintainer's approval.
-- Never stop a `sreader.exe` that the maintainer has open; ask them to close it when a new build has to run.
+- Start the app for a check with the `run-sreader` skill: its copy runs beside the maintainer's. Never stop a
+  `sreader.exe` that the maintainer has open; ask them to close it when another build has to run.
 
 ## Project notes (Obsidian)
 
