@@ -1,7 +1,8 @@
 # Checks the dependencies against known vulnerabilities: Rust crates against the
 # RustSec database, npm packages against npm's. Also runs weekly, so a newly
 # published advisory shows up without a change in the code. A vulnerability fails
-# the run; a warning (unmaintained, unsound, yanked) is only shown.
+# the run; a warning (unmaintained, unsound, yanked) is only shown. Exceptions, with
+# their reasons, are in src-tauri/.cargo/audit.toml.
 name: Audit
 
 on:
