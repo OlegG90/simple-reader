@@ -23,6 +23,7 @@ import { createTOCView } from 'reader-core/foliate-js/ui/tree.js'
 import { codeBlocksCss } from './code-blocks'
 import { commandFor, type Command } from './keys'
 import { makeMarkdownBook } from './markdown-book'
+import { createPageStrip } from './page-strip'
 import { createSettingsPanel, type PanelValues } from './settings-panel'
 
 interface Position {
@@ -48,6 +49,8 @@ interface Settings extends PanelValues {
   /** Books and Markdown remember their paginated / scrolled mode separately. */
   bookFlow: Flow
   markdownFlow: Flow
+  /** Whether a PDF has its pages beside it as thumbnails. */
+  pageStrip: boolean
 }
 
 const FLOWS: readonly Flow[] = ['paginated', 'scrolled']
@@ -57,6 +60,7 @@ function readSettings(stored: Record<string, unknown>): Settings {
     ...readAppearance(stored),
     bookFlow: oneOf(stored.bookFlow, FLOWS, 'paginated'),
     markdownFlow: oneOf(stored.markdownFlow, FLOWS, 'scrolled'),
+    pageStrip: stored.pageStrip === true,
     savePositions: stored.savePositions !== false,
   }
 }
@@ -90,6 +94,7 @@ let noSave = false
 /** Whether the open file is Markdown (which has its own mode and can be reloaded). */
 let markdownOpen = false
 const flowKey = () => (markdownOpen ? 'markdownFlow' : 'bookFlow')
+const pageStrip = createPageStrip($('pages'), index => void book?.view.goTo(index).catch(console.error))
 let tocView: { element: HTMLElement; setCurrentHref(href: string): void } | null = null
 
 // ---- Reading position -------------------------------------------------------
@@ -171,10 +176,12 @@ async function openCurrentBook(lastLocation?: string) {
   currentTocHref = undefined
   highlightToc(book.view.lastLocation?.tocItem?.href)
   $('progress').hidden = false
+  updatePageStrip()
   updateTopbarButtons()
 }
 
 function closeBook() {
+  pageStrip.hide()
   book?.destroy()
   book = null
   tocView = null
@@ -194,6 +201,7 @@ function updateTopbarButtons() {
   $('toc-button').toggleAttribute('disabled', withoutBook)
   $('flow-button').toggleAttribute('disabled', withoutBook || !!book?.fixedLayout)
   $('zoom-button').hidden = !book?.fixedLayout
+  $('pages-button').hidden = !book?.thumbnails
   updateZoomButton()
   updateFlowButton()
 }
@@ -249,11 +257,12 @@ function showError(fileName: string | undefined, error: unknown) {
 }
 
 function onRelocate(location: Relocation) {
-  const { fraction, cfi, tocItem } = location
+  const { fraction, cfi, tocItem, section } = location
   const percent = Math.round(fraction * 100)
   $('progress-fill').style.width = `${fraction * 100}%`
   $('progress-label').textContent = tocItem?.label ? `${percent}% · ${tocItem.label}` : `${percent}%`
   highlightToc(tocItem?.href)
+  if (section) pageStrip.setCurrent(section.current)
   scheduleSave({ fingerprint, position: { cfi, fraction } })
 }
 
@@ -335,6 +344,8 @@ async function runCommand(command: Command) {
       return tocOpen() ? closePanels() : openToc()
     case 'toggleFlow':
       return toggleFlow()
+    case 'togglePages':
+      return togglePageStrip()
     case 'zoomIn':
       return stepZoom(1)
     case 'zoomOut':
@@ -360,6 +371,19 @@ function toggleFlow() {
 
 function updateFlowButton() {
   $('flow-button').textContent = book?.flow === 'scrolled' ? 'Paginated' : 'Scrolled'
+}
+
+/** The setting is about PDFs, so it changes only with one open. */
+function togglePageStrip() {
+  if (book?.thumbnails) changeSettings({ pageStrip: !settings.pageStrip })
+}
+
+/** Shows or hides the pages beside the book, as the settings say. */
+function updatePageStrip() {
+  const thumbnails = settings.pageStrip ? book?.thumbnails : null
+  if (thumbnails) pageStrip.show(thumbnails, book?.view.lastLocation?.section?.current ?? 0)
+  else pageStrip.hide()
+  $('pages-button').setAttribute('aria-pressed', String(settings.pageStrip))
 }
 
 /** Fixed-layout zoom steps, smallest first. A PDF opens at 'fit-page' (see reader-core). */
@@ -479,6 +503,7 @@ function applySettings(changes: Partial<Settings>) {
     book.flow = settings[flowKey()]
     updateFlowButton()
   }
+  if ('pageStrip' in changes) updatePageStrip()
 }
 
 /** Applies changes made in this window, and saves them after a pause. */
@@ -549,6 +574,7 @@ $('about-button').addEventListener('click', () => (aboutOpen() ? closePanels() :
 $('github-button').addEventListener('click', () => void openUrl(REPO_URL).catch(console.error))
 $('open-button').addEventListener('click', () => runCommand('open'))
 $('flow-button').addEventListener('click', () => runCommand('toggleFlow'))
+$('pages-button').addEventListener('click', () => runCommand('togglePages'))
 $('zoom-button').addEventListener('click', () => cycleZoom())
 $('fullscreen-button').addEventListener('click', () => runCommand('fullscreen'))
 $('progress').addEventListener('click', e => {
