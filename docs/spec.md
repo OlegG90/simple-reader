@@ -32,6 +32,7 @@ Bookmarks, highlights and notes, full-text search, dictionary / translation, tex
 - **Paginated** and **scrolled**, toggled with `M`.
 - The mode is remembered separately per content type: books default to paginated, Markdown defaults to scrolled. `M` toggles the mode for the current type.
 - A fixed-layout book (a PDF) has neither mode: `M` and the flow button do not apply (the button is disabled), and the saved mode of the other types is left alone. Its pages show one at a time and are turned by page; an enlarged page scrolls with the wheel and `↑` / `↓` to its end before it turns, and going back that way shows the previous page's end first. `+`/`-` steps the scale between fit page and fit width, `0` resets it to fit page, and the top-bar zoom button (shown only for such a book, labelled with the current step) cycles it.
+- A PDF can have its pages beside it: a strip of numbered thumbnails on the left, toggled with `P` or the top-bar Pages button (shown only for a PDF). The page moves over and fits the rest of the window. A click on a thumbnail opens its page; the page on screen is marked and kept in view. The strip stays until it is toggled off (`Esc` leaves it), and it is one setting for all PDFs, off by default. Thumbnails keep the pages' own colours in every theme. Only those near the visible part are drawn and kept, so a long book doesn't fill the memory.
 - The text fills the window with small side margins (about 3% of the width on each side).
 - Paginated: one column across the window; when that column would be longer than the line length, the window splits into two equal columns (never more than two, and never in a window taller than wide). Columns follow window resizes and font / line-length changes.
 - Scrolled: the text spans the window width.
@@ -80,7 +81,7 @@ In the light theme books keep their own colours; dark and sepia repaint all text
 ## Window
 
 - Standard Windows frame; the title shows the book title.
-- No permanent toolbar. Controls (TOC, settings, progress) appear when the mouse nears an edge, on a hotkey, or on a tap in the middle of the page.
+- No permanent toolbar; only the page thumbnails of a PDF, when turned on, stay on screen. Controls (TOC, settings, progress) appear when the mouse nears an edge, on a hotkey, or on a tap in the middle of the page.
 - `F11` toggles full screen.
 - Window size and position are remembered.
 - Each file launched from Explorer or the command line gets its own window. `Ctrl+O`, dropping a file and the recent list open the book in the current window.
@@ -103,6 +104,7 @@ Launching without a file (`sreader`) shows an empty window with a "Drop a book h
 | `T` | Table of contents |
 | `S`, `Ctrl+,` | Settings |
 | `M` | Toggle paginated / scrolled |
+| `P` | Show / hide the page thumbnails of a PDF |
 | `Ctrl+=` / `Ctrl+-` | Font size |
 | `+` / `-` | Zoom a fixed-layout (PDF) page in / out: fit page ↔ fit width |
 | `0` | Reset the PDF zoom to fit page |

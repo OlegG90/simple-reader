@@ -3,7 +3,7 @@
 A minimal, portable e-book reader for Windows. It reads — and does nothing else.
 
 - Formats: EPUB, FB2 (`.fb2`, `.fb2.zip`), PDF, Markdown (with Mermaid diagrams and highlighted code)
-- A PDF is fixed-layout: its pages are shown whole, scaled to fit the window
+- A PDF is fixed-layout: its pages are shown whole, scaled to fit the window, with page thumbnails beside them if you want (`P`)
 - Paginated or scrolled reading, table of contents, footnote pop-ups
 - Remembers your place in every book
 - A single `sreader.exe` — no installer

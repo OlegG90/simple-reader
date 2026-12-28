@@ -8,6 +8,7 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <nav id="pages" aria-label="Pages" hidden></nav>
     <main id="stage"></main>
 
     <div id="start" hidden>
@@ -22,6 +23,7 @@
       <button id="toc-button" title="Contents (T)">Contents</button>
       <span class="spacer"></span>
       <button id="flow-button" title="Paginated / scrolled (M)"></button>
+      <button id="pages-button" title="Page thumbnails (P)" hidden>Pages</button>
       <button id="zoom-button" title="Page zoom: fit page / fit width (+ / −, 0 resets)" hidden>Fit page</button>
       <button id="settings-button" title="Settings (S)">Settings</button>
       <button id="shortcuts-button" title="Keyboard shortcuts">Shortcuts</button>
@@ -46,6 +48,7 @@
         <dt>Home · End</dt><dd>Start / end of the chapter</dd>
         <dt>T</dt><dd>Contents</dd>
         <dt>M</dt><dd>Paginated / scrolled mode</dd>
+        <dt>P</dt><dd>Show / hide the page thumbnails of a PDF</dd>
         <dt>+ · −</dt><dd>Zoom a PDF page in / out (fit page / fit width)</dd>
         <dt>0</dt><dd>Reset the PDF zoom to fit page</dd>
         <dt>S · Ctrl+,</dt><dd>Settings</dd>
