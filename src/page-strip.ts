@@ -33,10 +33,7 @@ export function createPageStrip(host: HTMLElement, onPick: (index: number) => vo
     try {
       const picture = await thumbnails.draw(index, THUMBNAIL_PX, signal)
       if (signal.aborted) return
-      const { sheet } = items[index]
-      // Stays when the picture goes, so the strip doesn't jump.
-      sheet.style.aspectRatio = `${picture.width} / ${picture.height}`
-      sheet.replaceChildren(picture)
+      place(picture, items[index].sheet)
       done.add(index)
     } catch (e) {
       if (signal.aborted) return
@@ -48,6 +45,22 @@ export function createPageStrip(host: HTMLElement, onPick: (index: number) => vo
         void drawNear()
       }
     }
+  }
+
+  function place(picture: HTMLCanvasElement, sheet: HTMLElement) {
+    const page = items[current].button
+    const inView = isInView(page)
+    // Stays when the picture goes, so the strip doesn't jump.
+    sheet.style.aspectRatio = `${picture.width} / ${picture.height}`
+    sheet.replaceChildren(picture)
+    // Tall pages above the one on screen could push it out.
+    if (inView && !isInView(page)) page.scrollIntoView({ block: 'nearest' })
+  }
+
+  function isInView(page: HTMLElement) {
+    const { top, bottom } = host.getBoundingClientRect()
+    const box = page.getBoundingClientRect()
+    return box.top >= top - 1 && box.bottom <= bottom + 1
   }
 
   function leave(index: number) {

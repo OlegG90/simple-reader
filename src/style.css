@@ -69,10 +69,14 @@ body {
 }
 
 /* The pages of a PDF as thumbnails; the book takes the rest of the window */
+:root {
+  --page-strip: 160px;
+}
+
 #pages {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 160px;
+  width: var(--page-strip);
   overflow-y: auto;
   padding: 6px 0;
   background: var(--panel);
@@ -80,12 +84,12 @@ body {
 }
 
 #pages:not([hidden]) + #stage {
-  left: 160px;
+  left: var(--page-strip);
 }
 
 #pages button {
   display: block;
-  width: 132px;
+  width: 132px; /* with the padding out, THUMBNAIL_PX in page-strip.ts */
   margin: 0 auto;
   padding: 8px;
   font-size: 12px;

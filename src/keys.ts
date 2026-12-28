@@ -9,7 +9,7 @@ export type Command =
   | 'chapterEnd'
   | 'toc'
   | 'toggleFlow'
-  | 'togglePages'
+  | 'togglePageStrip'
   | 'zoomIn'
   | 'zoomOut'
   | 'zoomReset'
@@ -83,7 +83,7 @@ export function commandFor(e: Key): Command | null {
     case 'm':
       return 'toggleFlow'
     case 'p':
-      return 'togglePages'
+      return 'togglePageStrip'
     case '+':
     case '=':
       return 'zoomIn'

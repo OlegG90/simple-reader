@@ -60,6 +60,20 @@ describe('page strip', () => {
     expect(host.querySelector<HTMLElement>('.sheet')?.style.aspectRatio).toBe('200 / 100')
   })
 
+  it('keeps the page on screen in view when a page above it turns out taller', async () => {
+    setup()
+    const current = host.children[3] as HTMLElement
+    // The strip is 100 px high; drawing a page moves the current one down, past its end.
+    vi.spyOn(host, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 160, 100))
+    vi.spyOn(current, 'getBoundingClientRect').mockImplementation(
+      () => new DOMRect(0, drawnPages().length ? 90 : 60, 132, 40),
+    )
+    const scrolled = vi.mocked(current.scrollIntoView)
+    scrolled.mockClear()
+    scroll([2])
+    await vi.waitFor(() => expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' }))
+  })
+
   it('stops drawing a page that was left, and goes on with the next', async () => {
     const { draw } = setup(
       vi.fn((index: number, _width: number, signal?: AbortSignal) =>

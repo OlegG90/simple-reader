@@ -344,7 +344,7 @@ async function runCommand(command: Command) {
       return tocOpen() ? closePanels() : openToc()
     case 'toggleFlow':
       return toggleFlow()
-    case 'togglePages':
+    case 'togglePageStrip':
       return togglePageStrip()
     case 'zoomIn':
       return stepZoom(1)
@@ -574,7 +574,7 @@ $('about-button').addEventListener('click', () => (aboutOpen() ? closePanels() :
 $('github-button').addEventListener('click', () => void openUrl(REPO_URL).catch(console.error))
 $('open-button').addEventListener('click', () => runCommand('open'))
 $('flow-button').addEventListener('click', () => runCommand('toggleFlow'))
-$('pages-button').addEventListener('click', () => runCommand('togglePages'))
+$('pages-button').addEventListener('click', () => runCommand('togglePageStrip'))
 $('zoom-button').addEventListener('click', () => cycleZoom())
 $('fullscreen-button').addEventListener('click', () => runCommand('fullscreen'))
 $('progress').addEventListener('click', e => {

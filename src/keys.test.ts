@@ -50,7 +50,7 @@ describe('commandFor', () => {
     expect(at('е', 'KeyT')).toBe('toc')
     expect(at('І', 'KeyS', { shiftKey: true })).toBe('settings')
     expect(at('ь', 'KeyM')).toBe('toggleFlow')
-    expect(at('з', 'KeyP')).toBe('togglePages')
+    expect(at('з', 'KeyP')).toBe('togglePageStrip')
     expect(at('в', 'KeyD')).toBe('cycleTheme')
     expect(at('б', 'Comma', { ctrlKey: true })).toBe('settings')
     expect(at('щ', 'KeyO', { ctrlKey: true })).toBe('open')
