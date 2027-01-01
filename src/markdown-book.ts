@@ -7,6 +7,8 @@ const MARKDOWN_CSS = `
   /* Drawn from the text colour, so they suit every theme. */
   :root { --rule: rgba(128, 128, 128, 0.45); --tint: color-mix(in srgb, currentColor 8%, transparent); }
   body { margin: 0; }
+  /* A heading never ends a page without the text under it. */
+  :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
   img { max-width: 100%; }
   pre, code, kbd, samp { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.9em; }
   pre { padding: 0.8em 1em; border: 1px solid var(--rule); border-radius: 6px; overflow-x: auto; }

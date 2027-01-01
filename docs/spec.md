@@ -70,6 +70,7 @@ In the light theme books keep their own colours; dark and sepia repaint all text
 - GFM: tables, task lists, strikethrough.
 - Images resolved relative to the `.md` file.
 - Table of contents built from H1–H3.
+- In paginated mode a heading stays with the text under it: it never ends a page alone.
 - Code blocks in a monospace font. A block in a named language is syntax-highlighted in the theme's colours (the common languages plus PowerShell); a block without a language, or in an unknown one, stays plain.
 - Code blocks, inline code and quotations sit on a background tinted from the text colour, so they stand out in every theme.
 - ` ```mermaid ` blocks are drawn as diagrams: an image that fits the page like any other. Diagrams use Mermaid's neutral greys unless they set their own colours; the dark theme inverts them, sepia warms them, and their text follows the reader's font size. A block that is not valid Mermaid stays as code.
